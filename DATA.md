@@ -96,8 +96,16 @@ They are for display and are not an official romanisation. Some follow Wikipedia
 
 - **Two answers.** Of the 31,505 wards there were on the last day, 2073-11-26, three were
   divided: जनकपुर 25 and 26, and बाँसगढी 1. Of the wards of villages that had joined a
-  municipality earlier, twenty were: all nine of गोपालपुर and of लक्ष्मीपुर बगेवा (धनुषा),
-  जीतपुर भवानीपुर 7 (बारा) and बेलवा 7 (बर्दिया). Show both answers.
+  municipality earlier, two were: जीतपुर भवानीपुर 7 (बारा) and बेलवा 7 (बर्दिया). Show both
+  answers.
+- **Two answers, because two notices do not agree.** लक्ष्मीपुर बगेवा 8 and 9 (धनुषा). The
+  notice of 2074-01-18 (volume 67, number 3) puts 8 in ward 6 of लक्ष्मीनिया and 9 in ward 7;
+  the one of 2074-02-11 (volume 67, number 7) puts 9 in ward 6 and 8 in ward 7. Both agree on
+  its other seven wards, and on all nine of गोपालपुर.
+- **A note that does not fit its table.** गोपालपुर 1 and 2 (धनुषा). The table of जनकपुर in the
+  notice of 2074-02-11 (page 33) and the notice of 2074-01-18 both put them in ward 19, as we do.
+  A note under that table, printed again on page 31, says ward 25, which in the table is the
+  former ward 17 of जनकपुर.
 - **No answer.** देखतभुली 5 in कञ्चनपुर is not in the gazette. The answer is `[]`.
 - **The local level, but not its ward.** The gazette leaves out ten wards, all in कञ्चनपुर:
   झलारी 1 and 8, पिपलाडी 1 and 2, and रौतेली बिचवा 1 to 6. The answer has `ward: null`.

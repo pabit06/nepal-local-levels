@@ -367,6 +367,23 @@ test("the check against the Election Commission sees every sort of change", () =
   assert.deepEqual([spelt.same, spelt.spelling.length], [true, 1]);
 });
 
+test("the version and its date are the same everywhere they are written", () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const { version } = JSON.parse(read("package.json"));
+  const [, latest, date] = read("CHANGELOG.md").match(/^## (\d+\.\d+\.\d+), (\d{4}-\d\d-\d\d)$/m);
+  assert.equal(latest, version);
+  const citation = read("CITATION.cff");
+  assert.equal(citation.match(/^version: (.+)$/m)[1], version);
+  assert.equal(citation.match(/^date-released: "(.+)"$/m)[1], date);
+  const orcid = citation.match(/orcid: (.+)$/m)[1];
+  for (const file of ["README.md", "README.ne.md"]) {
+    const text = read(file);
+    assert.equal(text.match(/nepal-local-levels#v([\d.]+)/)[1], version, file);
+    assert.equal(text.match(/\(Version ([\d.]+)\)/)[1], version, file);
+    assert.ok(text.includes(`(${orcid})`), file);
+  }
+});
+
 test("every example in the READMEs gives what it says, and every link leads somewhere", async () => {
   const module = { ...(await import("./index.js")), ...(await import("./former.js")) };
   const run = (code) => new Function(...Object.keys(module), code)(...Object.values(module));

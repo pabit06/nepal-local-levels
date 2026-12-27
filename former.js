@@ -23,8 +23,12 @@ const placed = (now, wardOf = (w) => [w]) =>
     }),
   );
 
-/** Of a village committee that had joined a municipality: through that municipality's wards. */
+/**
+ * Of a village committee that had joined a municipality: through that municipality's wards.
+ * Two have a `now` of their own: the gazette says how their ward of the municipality was divided.
+ */
 function joinedParts(village, municipality) {
+  if (village.now) return placed(village.now);
   const became = Object.fromEntries(
     Object.entries(village.became ?? {}).map(([ward, old]) => [ward, numbers(old)]),
   );

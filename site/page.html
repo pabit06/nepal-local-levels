@@ -548,14 +548,16 @@ function copies(place) {
   if (location.protocol.startsWith("http")) buttons.push(copyButton("link", "Link कपी गर्नुहोस्", "Link कपी भयो", () => location.href));
   return buttons.length ? [make("div", { className: "copies" }, ...buttons)] : [];
 }
+/** Two answers, but not because the ward was divided: two notices of the gazette differ. See DATA.md. */
+const unsettled = (u, ward) => u.district === "धनुषा" && u.name === "लक्ष्मीपुर बगेवा" && ward >= 8;
 /** The answer first, for someone who asked about one ward. */
 function wardAnswer(u, ward) {
   if (!ward) return [];
   const none = noAnswer(u, ward), found = answers(u, ward);
   if (none) return [make("div", { className: "answer" }, make("p", { textContent: none }))];
-  const known = found.every((a) => a.ward);
-  const lines = found.flatMap((a, i) => [...(i ? [make("p", { textContent: known ? "र" : "वा" })] : []), make("strong", { textContent: answerText([a], (l) => l.name) })]);
-  const more = !known ? "त्यहाँको कुन वडा हो, राजपत्रमा लेखिएको छैन।" : found.length > 1 ? "त्यो वडा पछि टुक्रियो, त्यसैले दुई ठाउँ छन्।" : "";
+  const known = found.every((a) => a.ward), differ = unsettled(u, ward);
+  const lines = found.flatMap((a, i) => [...(i ? [make("p", { textContent: known && !differ ? "र" : "वा" })] : []), make("strong", { textContent: answerText([a], (l) => l.name) })]);
+  const more = !known ? "त्यहाँको कुन वडा हो, राजपत्रमा लेखिएको छैन।" : differ ? "यो वडामा दुई राजपत्र मिल्दैनन्, त्यसैले कुन हो पक्का छैन।" : found.length > 1 ? "त्यो वडा पछि टुक्रियो, त्यसैले दुई ठाउँ छन्।" : "";
   const [{ l, ward: now }] = found;
   return [make("div", { className: "answer" }, make("p", { textContent: `पहिलेको वडा ${nep(ward)} अहिले` }), ...lines,
     ...(more ? [make("p", { textContent: more })] : []),
@@ -639,7 +641,7 @@ function formerDetails(u, asked) {
   const wards = Array.from({ length: u.wards }, (_, i) => i + 1);
   const lost = wards.filter((w) => !u.parts.some((p) => p.oldWards.includes(w))), split = wards.filter((w) => times(w) > 1);
   if (lost.length) more.push(make("p", { textContent: `पहिलेको वडा ${spans(lost)} कहाँ गयो, राजपत्रमा लेखिएको छैन।` }));
-  if (split.length) more.push(make("p", { textContent: `पहिलेको वडा ${spans(split)} दुई ठाउँमा देखिन्छ, किनकि त्यो वडा पछि टुक्रियो।` }));
+  if (split.length) more.push(make("p", { textContent: `पहिलेको वडा ${spans(split)} दुई ठाउँमा देखिन्छ, किनकि ${split.every((w) => unsettled(u, w)) ? "दुई राजपत्र मिल्दैनन्" : "त्यो वडा पछि टुक्रियो"}।` }));
   const joined = u.kind === "municipality" ? FORMER_UNITS.filter((v) => v.joined === u.name && v.district === u.district) : [];
   if (joined.length) more.push(make("div", { className: "joined" }, make("h3", { textContent: "२०७१ र २०७२ मा यसमा मिसिएका गा.वि.स." }),
     make("ul", {}, ...joined.map((v) => make("li", {}, toFormer(v, partsOf(v)[0]))))));

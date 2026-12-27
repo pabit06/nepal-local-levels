@@ -36,7 +36,7 @@ For Excel there are two files:
 It is not on npm yet. Install it from here:
 
 ```bash
-npm install github:pabit06/nepal-local-levels#v0.1.0
+npm install github:pabit06/nepal-local-levels#v0.1.1
 ```
 
 It needs Node 18 or later, or any present-day browser or bundler.
@@ -240,6 +240,17 @@ npm test
 
 The page is written in `site/page.html`. Do not edit `site/index.html` or the Excel files: the build
 writes them.
+
+## Use it in research
+
+In a thesis, a paper or a report, cite it like this:
+
+> Bhandari, P. (2026). *nepal-local-levels: Nepal's 753 local levels, and where the wards of the
+> former villages are now* (Version 0.1.1) [Data set]. https://github.com/pabit06/nepal-local-levels
+
+Give the version you used, as a later one may correct something. "Cite this repository", at the
+side of the GitHub page, gives the same for BibTeX. The author's ORCID is
+[0009-0004-8475-0972](https://orcid.org/0009-0004-8475-0972).
 
 ## Licence
 

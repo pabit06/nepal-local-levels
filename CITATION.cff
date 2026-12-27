@@ -1,0 +1,28 @@
+# How to cite this data. GitHub shows it as "Cite this repository".
+# Change version and date-released with every release.
+cff-version: 1.2.0
+message: If you use this data, please cite it as below.
+type: dataset
+title: "nepal-local-levels: Nepal's 753 local levels, and where the wards of the former villages are now"
+abstract: >-
+  Nepal's 7 provinces, 77 districts, 753 local levels and 6,743 wards in Nepali
+  and English, as of the 2079 local election, and where each ward of the 3,915
+  former village development committees and 217 former municipalities is now,
+  read from Nepal Gazette.
+authors:
+  - given-names: Prem
+    family-names: Bhandari
+    website: https://prembhandari.com
+    orcid: https://orcid.org/0009-0004-8475-0972
+version: 0.1.1
+date-released: "2026-12-27"
+license: MIT
+repository-code: https://github.com/pabit06/nepal-local-levels
+url: https://pabit06.github.io/nepal-local-levels/
+keywords:
+  - Nepal
+  - local levels
+  - municipality
+  - ward
+  - VDC
+  - administrative divisions

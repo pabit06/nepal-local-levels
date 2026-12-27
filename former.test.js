@@ -42,9 +42,27 @@ test("former: a joined village is where its municipality is; its ward is known o
       if (!sure.length) (unknown[v.name] ??= []).push(w);
     }
   }
-  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   assert.deepEqual(unknown, { झलारी: [1, 8], पिपलाडी: [1, 2], "रौतेली बिचवा": [1, 2, 3, 4, 5, 6] });
-  assert.deepEqual(divided, { गोपालपुर: all, "लक्ष्मीपुर बगेवा": all, "जीतपुर भवानीपुर": [7], बेलवा: [7] });
+  assert.deepEqual(divided, { "लक्ष्मीपुर बगेवा": [8, 9], "जीतपुर भवानीपुर": [7], बेलवा: [7] });
+});
+
+test("former: गोपालपुर and लक्ष्मीपुर बगेवा, whose ward of जनकपुर was divided", () => {
+  const now = (name, ward) => {
+    const unit = FORMER_UNITS.find((u) => u.district === "धनुषा" && u.name === name);
+    return whereIsNow(unit, ward).map((l) => `${l.name} ${l.ward}`);
+  };
+  for (let w = 1; w <= 9; w++)
+    assert.deepEqual(now("गोपालपुर", w), [w <= 2 ? "जनकपुरधाम उपमहानगरपालिका 19" : "क्षिरेश्वरनाथ नगरपालिका 10"]);
+  const six = "लक्ष्मीनिया गाउँपालिका 6", seven = "लक्ष्मीनिया गाउँपालिका 7";
+  for (const w of [2, 3, 4]) assert.deepEqual(now("लक्ष्मीपुर बगेवा", w), [six]);
+  for (const w of [1, 5, 6, 7]) assert.deepEqual(now("लक्ष्मीपुर बगेवा", w), [seven]);
+  // Two notices of the gazette do not agree on these.
+  for (const w of [8, 9]) assert.deepEqual(now("लक्ष्मीपुर बगेवा", w), [six, seven]);
+  // Its own wards must be in the places that the municipality's ward went to.
+  for (const [name, ward] of [["गोपालपुर", 26], ["लक्ष्मीपुर बगेवा", 25]]) {
+    const places = [...new Set([1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((w) => now(name, w)))];
+    assert.deepEqual(places.sort(), now("जनकपुर", ward).sort());
+  }
 });
 
 test("former: every ward there was went to one ward of today, but for the four known", () => {

@@ -37,7 +37,7 @@ Excel का लागि दुई फाइल छन्:
 अहिले npm मा छैन। यहीँबाट राख्नुहोस्:
 
 ```bash
-npm install github:pabit06/nepal-local-levels#v0.1.0
+npm install github:pabit06/nepal-local-levels#v0.1.1
 ```
 
 Node 18 वा त्यसपछिको चाहिन्छ। अहिलेका browser मा पनि चल्छ।
@@ -240,6 +240,17 @@ npm test
 कुन version मा के फेरियो, [CHANGELOG.md](CHANGELOG.md) मा छ।
 
 पाना `site/page.html` मा लेखिएको छ। `site/index.html` र Excel का फाइल build ले बनाउँछ, तिनलाई नछुनुहोस्।
+
+## अनुसन्धानमा चलाउँदा
+
+Thesis, लेख वा प्रतिवेदनमा यसरी उद्धरण गर्नुहोस्:
+
+> Bhandari, P. (2026). *nepal-local-levels: Nepal's 753 local levels, and where the wards of the
+> former villages are now* (Version 0.1.1) [Data set]. https://github.com/pabit06/nepal-local-levels
+
+आफूले चलाएको version नै लेख्नुहोस्, किनकि पछिको version मा केही सच्याइएको हुन सक्छ। GitHub को पानाको छेउमा
+रहेको "Cite this repository" ले यही कुरा BibTeX मा पनि दिन्छ। लेखकको ORCID:
+[0009-0004-8475-0972](https://orcid.org/0009-0004-8475-0972)
 
 ## Licence
 

@@ -19,9 +19,13 @@ const KIND = {
 };
 const NOTE = {
   divided: "यो वडा टुक्रियो, त्यसैले एकभन्दा बढी ठाउँमा छ",
+  unsettled: "६ हो कि ७, दुई राजपत्र मिल्दैनन्",
   ward: "अहिलेको कुन वडा हो, राजपत्रमा लेखिएको छैन",
   lost: "कहाँ गयो, राजपत्रमा लेखिएको छैन",
 };
+
+// These two were not divided: two notices of the gazette differ. See DATA.md.
+const unsettled = (u, ward) => u.district === "धनुषा" && u.name === "लक्ष्मीपुर बगेवा" && ward >= 8;
 
 // Each list: [heading, column width] and then its rows. A number stays a number; a code is text.
 export const localLevels = () => ({
@@ -66,7 +70,7 @@ export const formerWards = () => ({
       if (!now.length) return [[...before, "", "", "", "", u.joined ?? "", NOTE.lost, ""]];
       return now.map((l) => [
         ...before, l.name, l.ward ?? "", l.district, l.province, u.joined ?? "",
-        l.ward === null ? NOTE.ward : now.length > 1 ? NOTE.divided : "", l.pcode,
+        l.ward === null ? NOTE.ward : unsettled(u, ward) ? NOTE.unsettled : now.length > 1 ? NOTE.divided : "", l.pcode,
       ]);
     }),
   ),

@@ -1,6 +1,6 @@
 {
   "name": "nepal-local-levels",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Nepal's 7 provinces, 77 districts and 753 local levels, in Nepali and English, and where the wards of the former VDCs went",
   "keywords": ["nepal", "palika", "municipality", "rural municipality", "district", "province", "vdc", "local levels", "address", "nepali"],
