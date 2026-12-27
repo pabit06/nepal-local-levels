@@ -1,0 +1,48 @@
+name: गल्ती भेटियो / Found a mistake
+description: पालिका, वडा वा पहिलेको गा.वि.स. को विवरण मिलेन / A local level, a ward or a former village is wrong
+title: "गल्ती / Mistake: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        नेपाली वा English, जुनमा सजिलो हुन्छ त्यसैमा लेख्नुहोस्। यो सबैले देख्छन्, त्यसैले नागरिकता नम्बर वा कसैको निजी विवरण नराख्नुहोस्।
+
+        Write in Nepali or English. Everyone can see this, so do not put a citizenship number or anyone's private details here.
+  - type: dropdown
+    id: part
+    attributes:
+      label: के मिलेन? / What is wrong?
+      options:
+        - अहिलेको पालिका वा वडा सङ्ख्या / A local level of today, or its number of wards
+        - पहिलेको गा.वि.स. वा वडा अहिले कहाँ छ / Where a former village or ward is now
+        - नामको हिज्जे / The spelling of a name
+        - खोज / The search
+        - नक्सा वा पाना / The map or the page
+        - अरू / Something else
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: ठाउँ र जिल्ला / Place and district
+      placeholder: थुम्की गा.वि.स. वडा ७, कास्की
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: अहिले के देखिन्छ? / What does it say now?
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: सही के हो? / What is right?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: सरकारी स्रोत / Government source
+      description: राजपत्र, निर्वाचन आयोग वा पालिकाको website को link। नभए खाली छोड्नुहोस्। / A link to the gazette, the Election Commission or the local level's own site. Leave it empty if you have none.

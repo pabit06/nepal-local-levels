@@ -305,6 +305,12 @@ test("the page has a dot for every local level, in Nepal, and is built from this
   const known = new Set(FORMER_UNITS.filter((u) => !u.joined).flatMap((u) => u.parts.map((p) => `${p.pcode} ${p.ward}`)));
   for (const l of LOCAL_LEVELS) for (let w = 1; w <= l.wards; w++) assert.ok(known.has(`${l.pcode} ${w}`), `${l.name} ${w}`);
   assert.ok(!/src="http|@import|url\(http/.test(page), "the page must not load anything from the network");
+  // The picture shown when the link is shared: there, of the size it says, and put on the web.
+  const picture = readFileSync(new URL("site/share.png", import.meta.url));
+  const said = ["width", "height"].map((side) => Number(page.match(`og:image:${side}" content="(\\d+)"`)[1]));
+  assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], said);
+  assert.match(page, /og:image" content="https:\/\/pabit06\.github\.io\/nepal-local-levels\/share\.png"/);
+  assert.match(read(".github/workflows/page.yml"), /cp .*site\/share\.png.* _site\//);
 });
 
 test("the check against the Election Commission sees every sort of change", () => {

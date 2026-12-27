@@ -228,7 +228,7 @@ What to know before you depend on it:
 
 ## Found a mistake?
 
-Please open an issue, with a government source if you can. To change it yourself, edit
+Please [open an issue](https://github.com/pabit06/nepal-local-levels/issues/new?template=mistake.yml), with a government source if you can. To change it yourself, edit
 `data.json` or `former.json`, then:
 
 ```bash

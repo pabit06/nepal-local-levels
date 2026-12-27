@@ -229,7 +229,7 @@ Compared 7 provinces, 77 districts, 753 local levels, 6,743 wards.
 
 ## गल्ती भेटियो?
 
-Issue खोलेर भन्नुहोस्, सकेसम्म सरकारी स्रोतसहित। आफैं सच्याउने भए `data.json` वा `former.json`
+[Issue खोलेर](https://github.com/pabit06/nepal-local-levels/issues/new?template=mistake.yml) भन्नुहोस्, सकेसम्म सरकारी स्रोतसहित। आफैं सच्याउने भए `data.json` वा `former.json`
 सच्याएर:
 
 ```bash
