@@ -1,0 +1,27 @@
+{
+  "name": "nepal-local-levels",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nepal's 7 provinces, 77 districts and 753 local levels, in Nepali and English, and where the wards of the former VDCs went",
+  "keywords": ["nepal", "palika", "municipality", "rural municipality", "district", "province", "vdc", "local levels", "address", "nepali"],
+  "author": "Prem Bhandari (https://prembhandari.com)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/pabit06/nepal-local-levels.git" },
+  "bugs": "https://github.com/pabit06/nepal-local-levels/issues",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./former": { "types": "./former.d.ts", "default": "./former.js" },
+    "./data.json": "./data.json",
+    "./former.json": "./former.json"
+  },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts", "search.js", "data.js", "data.json", "former.js", "former.d.ts", "former-data.js", "former.json", "README.ne.md", "DATA.md"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node build.js && node build-site.js && node build-excel.js",
+    "check": "node check.js",
+    "test": "node --test"
+  }
+}

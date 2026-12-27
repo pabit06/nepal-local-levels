@@ -1,0 +1,20 @@
+# Changelog
+
+What changed in each version. The numbers mean:
+
+- **0.1.0 to 0.1.1**: a mistake was corrected.
+- **0.1.0 to 0.2.0**: something new was added.
+
+## 0.1.0, 2026-12-27
+
+The first version.
+
+- Nepal's 7 provinces, 77 districts, 753 local levels and their 6,743 wards, in Nepali and
+  English, the same as the Election Commission's list for the 2079 election.
+- `searchLocalLevels`: finds a place in either script, misspelt, by an old name or with its
+  district.
+- The 3,915 former villages (VDCs) and 217 former municipalities, and where each of their
+  wards is now: `searchFormerUnits`, `whereIsNow`, and `whatWasHere` for the other way.
+- `wardIn`: the ward number in what a person typed.
+- A page with a map that works without the internet, and two Excel files.
+- `npm run check`: compares the list with the Election Commission's own.

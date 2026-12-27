@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>कुन पालिका, कहाँ छ?</title>
+<meta name="description" content="नेपालका ७५३ पालिका खोज्नुहोस्। नाम अलि गलत लेखे पनि, पहिलेको गा.वि.स. को नाम लेखे पनि भेटिन्छ।">
+<meta name="author" content="Prem Bhandari">
+<meta property="og:title" content="कुन पालिका, कहाँ छ?">
+<meta property="og:description" content="नेपालका ७५३ पालिका खोज्नुहोस्। नाम अलि गलत लेखे पनि, पहिलेको गा.वि.स. को नाम लेखे पनि भेटिन्छ।">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23c4183c'/%3E%3C/svg%3E">
+<style>
+/* Baloo 2 and Mukta, by Ek Type, and Kalam, by Indian Type Foundry, SIL Open Font Licence 1.1: https://openfontlicense.org */
+/*FONTS*/
+:root {
+  color-scheme: light dark;
+  --snow: #e9f0f3; --sheet: #fbfdfe; --night: #12264a; --haze: #4d6180; --line: #c6d3de;
+  --hill: #7189a8; --faint: #bccad8; --river: #1b6482; --river-wash: #d5e6ec; --sindoor: #c4183c; --on-sindoor: #fff;
+  --h1: #e0e9ee; --h2: #d8e4e8; --h3: #cfdfdf;
+  --p1: #3b7f5d; --p2: #b1791b; --p3: #5d57a8; --p4: #1a8098; --p5: #75862a; --p6: #98674a; --p7: #4674b8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --snow: #0f1d38; --sheet: #172849; --night: #e8eff7; --haze: #a3b4cc; --line: #2f4468;
+    --hill: #7f98ba; --faint: #334a70; --river: #8fcbe0; --river-wash: #23405f; --sindoor: #ff6f88; --on-sindoor: #2a0610;
+    --h1: #132441; --h2: #162a48; --h3: #18304b;
+    --p1: #7cc7a0; --p2: #e6b558; --p3: #aaa4ee; --p4: #62c4da; --p5: #bfcd6c; --p6: #d6a283; --p7: #86b0ee;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--snow); color: var(--night); font: 400 1.0625rem/1.6 Mukta, "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--river); outline-offset: 2px; }
+h1, h2 { font-family: Baloo, Mukta, sans-serif; font-weight: 700; margin: 0; text-wrap: balance; }
+/* Ridges of hills in the haze, behind the map. */
+.hills { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 38rem; }
+.hills path:nth-child(1) { fill: var(--h1); } .hills path:nth-child(2) { fill: var(--h2); } .hills path:nth-child(3) { fill: var(--h3); }
+.wrap { max-width: 78rem; margin: 0 auto; padding: 0 1.5rem; }
+
+.stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 0 2rem; padding-top: 2.25rem; }
+/* It stays in sight while a long answer beside it is read. */
+.map { position: sticky; top: 1.5rem; align-self: start; grid-column: 1; grid-row: 1; height: min(32rem, 100vh - 3rem); }
+.map > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.whole { position: absolute; left: 0; bottom: 0; padding: .5rem .75rem .375rem; background: var(--sheet); border: 1px solid var(--line); border-radius: .5rem; line-height: 1.3; font-size: .9375rem; }
+.whole[hidden] { display: none; }
+.whole:hover { border-color: var(--river); }
+.whole canvas { display: block; width: 9rem; height: 4.75rem; }
+.side { grid-column: 2; grid-row: 1; min-width: 0; min-height: 35.5rem; }
+h1 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3rem); line-height: 1.15; }
+h1 button { padding: 0; font: inherit; text-align: left; background: none; border: 0; }
+.lead { margin: .5rem 0 1.25rem; color: var(--haze); max-width: 34ch; }
+
+.search { position: relative; z-index: 2; }
+.search label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.search input { width: 100%; height: 3.5rem; padding: 0 1rem; font-size: 1.25rem; background: var(--sheet); border: 2px solid var(--night); border-radius: .5rem; }
+.search input::placeholder { color: var(--haze); opacity: 1; font-family: Kalam, Mukta, sans-serif; }
+.results { position: absolute; inset: 100% 0 auto; margin: .375rem 0 0; padding: .375rem; list-style: none; background: var(--sheet); border: 1px solid var(--line); border-radius: .5rem; box-shadow: 0 1rem 2.5rem rgb(18 38 74 / .22); max-height: 24rem; overflow: auto; }
+.results[hidden] { display: none; }
+.results li { padding: .4rem .75rem; border-radius: .25rem; cursor: pointer; line-height: 1.4; }
+.results li[aria-selected="true"] { background: var(--river-wash); }
+.results b { font-weight: 600; }
+.results span { display: block; color: var(--haze); font-size: .9375rem; }
+.none { margin: .75rem 0 0; color: var(--haze); }
+.none[hidden] { display: none; }
+
+.place { margin-top: 1.5rem; scroll-margin-top: 1rem; }
+.start { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; margin-bottom: .75rem; padding: .25rem 1rem .25rem .75rem; font-weight: 600; background: var(--sheet); border: 1px solid var(--hill); border-radius: .5rem; }
+.start:hover { background: var(--river-wash); }
+.start svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.place h2 { font-size: 1.75rem; line-height: 1.25; }
+.place .en { margin: 0; color: var(--haze); }
+.side dl { display: grid; grid-template-columns: auto 1fr; gap: .125rem 1.25rem; margin: .875rem 0 1rem; }
+.side dt { color: var(--haze); }
+.side dd { margin: 0; font-weight: 600; }
+.try { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.plain { min-height: 2.5rem; padding: .25rem .875rem; background: transparent; border: 1px solid var(--hill); border-radius: 1.25rem; }
+.plain:hover { background: var(--river-wash); }
+.joined h3 { margin: 1.25rem 0 0; font-size: 1rem; font-weight: 600; color: var(--haze); }
+.joined ul { display: flex; flex-wrap: wrap; gap: 0 1.125rem; margin: 0; padding: 0; list-style: none; }
+.joined button, .within button, .wards button, caption button { min-height: 2rem; padding: 0; background: none; border: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--hill); text-underline-offset: .25em; }
+.joined button:hover, .within button:hover, .wards button:hover, caption button:hover { text-decoration-color: currentColor; }
+.side table { border-collapse: collapse; margin: 1rem 0 .5rem; }
+.side caption { text-align: left; white-space: nowrap; } .side caption button, .within button { font-weight: 600; }
+.side th { padding: .25rem 1.5rem .25rem 0; text-align: left; font-weight: 400; color: var(--haze); }
+.side td { padding: .1875rem 1.5rem .1875rem 0; font-weight: 600; border-top: 1px solid var(--faint); }
+.answer { margin: 1rem 0; padding: .875rem 1rem 1rem; background: var(--sheet); border: 1px solid var(--line); border-radius: .5rem; }
+.answer p { margin: 0; color: var(--haze); }
+.answer strong { display: block; font: 700 1.5rem/1.35 Baloo, Mukta, sans-serif; color: var(--night); }
+.answer strong + strong { margin-top: .25rem; }
+.copies { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; } .answer .copies { margin: .75rem 0 0; }
+.link { min-height: 2.75rem; padding: .25rem 1.125rem; font-weight: 600; background: transparent; border: 1px solid var(--hill); border-radius: .5rem; }
+.link:hover { background: var(--river-wash); }
+.wards summary { margin-top: 1.25rem; min-height: 2rem; font-weight: 600; cursor: pointer; }
+.wards table { margin-top: .25rem; } .wards td { vertical-align: top; } .wards td div + div { margin-top: .125rem; }
+.side tr.asked td { background: var(--river-wash); box-shadow: -.5rem 0 0 var(--river-wash); }
+.copy { min-height: 2.75rem; padding: .25rem 1.25rem; font-weight: 600; background: var(--sindoor); color: var(--on-sindoor); border: 0; border-radius: .5rem; }
+
+.choose { margin-top: 1.5rem; padding-bottom: 3rem; }
+.choose > h2 { font-size: 1.375rem; margin-bottom: .5rem; }
+.columns { display: grid; grid-template-columns: 1fr 1.25fr 1.75fr; background: var(--sheet); border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; }
+.column + .column { border-left: 1px solid var(--line); }
+.column h3 { margin: 0; padding: .625rem 1rem .25rem; font-size: 1rem; font-weight: 600; color: var(--haze); }
+.column ul { margin: 0; padding: .25rem .375rem .5rem; list-style: none; height: 21rem; overflow: auto; }
+.column li button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.5rem; padding: .3rem .625rem; text-align: left; background: transparent; border: 0; border-radius: .25rem; }
+.column li button:hover { background: var(--river-wash); }
+.column li button:focus-visible { outline-offset: -3px; }
+.column li button[aria-pressed="true"] { background: var(--night); color: var(--sheet); }
+.column li button[aria-pressed="true"] small { color: inherit; }
+.column.places li button[aria-pressed="true"] { background: var(--sindoor); color: var(--on-sindoor); }
+.column i { flex: none; align-self: center; position: relative; top: -.0625rem; width: .75rem; height: .75rem; margin: 0 -.375rem 0 0; border-radius: 50%; }
+.column i + span { flex: 1; }
+.column li button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--sheet); }
+.column small { font-size: .9375rem; color: var(--haze); white-space: nowrap; }
+.column .wait { padding: .25rem .625rem; color: var(--haze); }
+.back { display: none; }
+
+footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; color: var(--haze); font-size: .9375rem; }
+footer .wrap { display: grid; grid-template-columns: 1fr 1.25fr 1.25fr; gap: 1.25rem 2.5rem; }
+footer h2 { font: 600 1rem/1.6 Mukta, sans-serif; color: var(--night); }
+footer p { margin: 0 0 .375rem; }
+a { color: var(--river); }
+.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 62rem) {
+  .stage { display: flex; flex-direction: column; padding-top: 1.25rem; }
+  .side { display: contents; } .whole canvas { width: 6rem; height: 3.2rem; } .whole { font-size: .875rem; padding: .375rem .5rem .25rem; }
+  .top { order: 1; } .place { order: 2; margin-top: 1rem; } .more { order: 4; }
+  .map { order: 3; position: relative; top: 0; align-self: stretch; height: auto; aspect-ratio: 1.75; margin-top: .75rem; }
+  .lead { margin-bottom: .875rem; }
+  .hills { top: -.5rem; left: -1.5rem; width: calc(100% + 3rem); height: calc(100% + 1.5rem); }
+  footer .wrap { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  .wrap { padding: 0 1rem; }
+  .hills { left: -1rem; width: calc(100% + 2rem); }
+  .map.near { aspect-ratio: 1.15; }
+  .copies button { flex: 1 1 auto; padding-inline: .5rem; }
+  .columns { display: block; }
+  .column { display: none; border: 0 !important; }
+  .column.open { display: block; }
+  .column ul { height: auto; }
+  .column li button { min-height: 2.75rem; }
+  .back { display: inline-block; margin: .625rem .75rem .25rem; }
+}
+</style>
+</head>
+<body>
+<svg class="hills" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><linearGradient id="mist" x2="0" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset=".95" stop-color="#000"/></linearGradient><mask id="fade"><rect width="1440" height="560" fill="url(#mist)"/></mask><g mask="url(#fade)"><path d="M0 226L11 223L21 221L30 217L40 213L47 209L58 204L67 199L74 194L89 190L103 185L114 180L123 174L137 167L148 160L157 154L170 153L180 156L189 160L195 162L203 164L212 169L220 174L225 178L231 182L241 186L252 191L260 195L270 200L280 204L287 208L294 212L300 211L311 205L324 195L340 186L353 180L369 175L390 169L405 161L417 156L428 153L441 150L462 144L477 139L489 134L498 132L508 130L520 130L527 133L531 137L538 141L545 146L552 149L558 152L562 155L566 158L575 161L588 167L599 174L607 179L617 182L625 184L631 187L640 188L651 185L659 181L665 177L671 172L680 167L689 160L699 153L706 147L713 143L725 138L738 134L747 130L758 123L770 115L782 108L790 107L809 112L824 118L849 127L870 135L884 143L900 151L911 160L926 169L933 175L940 178L952 182L961 187L974 195L983 202L999 209L1010 211L1031 206L1046 200L1055 195L1070 191L1078 187L1089 183L1100 180L1109 176L1118 173L1129 168L1138 164L1147 161L1154 159L1164 156L1172 153L1180 151L1200 153L1222 158L1236 161L1250 164L1264 169L1283 174L1304 179L1319 182L1333 185L1343 191L1360 199L1375 206L1391 213L1415 221L1426 227L1440 232V560H0z"/><path d="M0 250L5 252L8 254L15 256L20 258L27 263L38 267L45 270L52 273L62 276L71 279L78 281L85 283L91 283L100 283L110 284L120 284L132 282L145 276L159 271L170 267L181 266L193 264L207 261L227 256L243 253L261 250L279 246L294 238L314 228L331 217L354 207L380 199L384 198L391 201L401 206L408 210L419 213L428 218L438 222L452 229L465 238L476 245L486 253L503 261L523 270L537 278L551 286L560 290L568 288L579 284L590 282L600 279L612 275L625 270L638 264L647 259L653 258L658 256L667 255L673 252L680 250L685 248L692 248L700 248L721 251L736 256L748 262L764 266L774 270L782 273L797 276L807 279L817 281L824 282L834 284L845 287L859 292L872 297L888 304L900 307L914 304L936 296L950 289L968 284L976 280L986 275L998 270L1012 267L1024 264L1033 262L1046 260L1063 255L1078 249L1094 241L1116 232L1130 226L1141 228L1149 234L1160 239L1168 243L1180 247L1189 251L1197 255L1202 259L1213 261L1225 264L1245 270L1260 275L1271 279L1279 282L1288 286L1300 288L1308 288L1315 287L1320 286L1326 285L1337 281L1345 277L1349 275L1356 274L1368 272L1376 271L1383 271L1391 271L1408 268L1420 264L1431 262L1440 262V560H0z"/><path d="M0 392L13 386L30 380L52 375L65 371L77 365L91 360L110 356L127 350L137 345L147 341L156 335L170 329L181 323L197 317L222 307L240 304L255 309L267 317L284 327L299 337L316 345L341 354L353 362L371 367L383 371L397 374L415 378L427 382L441 385L451 389L460 393L470 395L484 393L497 388L506 386L515 386L523 386L533 385L542 383L548 381L554 379L561 376L569 371L581 366L589 363L594 361L602 359L610 357L616 358L621 360L630 363L638 367L647 370L657 373L669 375L684 377L696 380L705 383L718 385L734 389L755 396L774 403L784 407L800 408L820 405L845 400L871 394L897 389L913 384L928 378L942 371L958 365L968 362L976 360L989 357L1004 352L1023 346L1036 339L1051 333L1060 329L1071 332L1082 337L1097 342L1118 347L1131 350L1140 353L1158 358L1173 363L1183 369L1191 375L1199 380L1206 384L1217 389L1226 394L1239 399L1250 400L1264 398L1276 394L1286 390L1301 387L1310 382L1320 376L1330 371L1344 366L1356 360L1366 356L1383 352L1401 348L1409 347L1422 345L1430 343L1440 340V560H0z"/></g></svg>
+<main class="wrap">
+  <section class="stage" aria-label="खोज">
+    <div class="side">
+      <div class="top">
+        <h1><button type="button" id="home" title="सुरुमा जानुहोस्">कुन पालिका, कहाँ छ?</button></h1>
+        <p class="lead">नाम अलि गलत लेखे पनि, पहिलेको गा.वि.स. को नाम लेखे पनि भेटिन्छ।</p>
+        <div class="search">
+          <label for="q">पालिका, जिल्ला वा पहिलेको गा.वि.स.</label>
+          <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="नेपाली वा English मा लेख्नुहोस्">
+          <ul id="results" class="results" role="listbox" aria-label="भेटिएका ठाउँ" hidden></ul>
+          <p id="none" class="none" hidden></p>
+        </div>
+      </div>
+      <div id="place" class="place"></div>
+      <div id="more" class="more"></div>
+    </div>
+    <div class="map" id="map">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="whole" id="whole" hidden><canvas aria-hidden="true"></canvas>पूरा नेपाल हेर्नुहोस्</button>
+    </div>
+  </section>
+
+  <section class="choose" id="choose">
+    <h2>वा, छानेर पुग्नुहोस्</h2>
+    <div class="columns">
+      <div class="column" id="col-p"><h3>प्रदेश</h3><ul></ul></div>
+      <div class="column" id="col-d"><button type="button" class="plain back">प्रदेशमा फर्कनुहोस्</button><h3>जिल्ला</h3><ul></ul></div>
+      <div class="column places" id="col-l"><button type="button" class="plain back">जिल्लामा फर्कनुहोस्</button><h3>पालिका</h3><ul></ul></div>
+    </div>
+  </section>
+  <p class="quiet" role="status" id="say"></p>
+</main>
+<footer><div class="wrap">
+  <section>
+    <h2>यो पानाबारे</h2>
+    <p>हरेक थोप्लो एउटा पालिका हो, त्यसको बीचतिर राखिएको। सीमाना कोरिएको छैन।</p>
+    <p>यो सरकारी प्रकाशन होइन।</p>
+    <p>बनाउने: <a target="_blank" rel="noopener" href="https://prembhandari.com">Prem Bhandari</a></p>
+  </section>
+  <section>
+    <h2>अहिलेको सूची कहाँबाट आयो</h2>
+    <p>पालिका र वडा: <a target="_blank" rel="noopener" href="https://result.election.gov.np/LocalElectionResult2079.aspx">निर्वाचन आयोग, स्थानीय चुनाव २०७९</a></p>
+    <p>थोप्लाको ठाउँ र नक्साको code: <a target="_blank" rel="noopener" href="https://data.humdata.org/dataset/cod-ab-npl">नापी विभाग र UN</a>, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a></p>
+    <p>नागरिकताको जिल्ला नम्बर: <a target="_blank" rel="noopener" href="https://moha.gov.np">गृह मन्त्रालय</a></p>
+    <p>पालिकाको पहिलेको नाम: <a target="_blank" rel="noopener" href="https://github.com/younginnovations/nepal-locallevel-map">सङ्घीय मामिला मन्त्रालयको २०१७ को सूची</a> र Wikipedia</p>
+  </section>
+  <section>
+    <h2>पहिलेका गा.वि.स. कहाँबाट आए</h2>
+    <p>वडा: नेपाल राजपत्र, २०७१ वैशाख २५, २०७१ पुस २८, २०७२ पुस २१, २०७३ फागुन २७ र २०७४ वैशाखदेखि भदौ</p>
+    <p>नगरपालिकामा मिसिएका गा.वि.स.: मन्त्रालयको २०७२ कात्तिकको पुस्तिका</p>
+  </section>
+</div></footer>
+
+<script type="module">
+/*CODE*/
+
+const POINTS = /*POINTS*/;
+const $ = (id) => document.getElementById(id);
+const nep = (n) => String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[d]);
+const make = (tag, props = {}, ...kids) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...kids);
+  return el;
+};
+const KIND = { metropolitan: "महानगरपालिका", sub_metropolitan: "उपमहानगरपालिका", municipality: "नगरपालिका", rural_municipality: "गाउँपालिका" };
+const bare = (l) => l.name.replace(/ \S*पालिका$/, "");
+const BY_CODE = new Map(LOCAL_LEVELS.map((l) => [l.pcode, l]));
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+const state = { province: null, district: null, place: null, former: null, ward: null, found: null, hover: null };
+const WAS = { village: "गा.वि.स.", municipality: "नगरपालिका" };
+
+/* ---------- the map: 753 dots, no border ---------- */
+const box = $("map");
+const canvas = box.querySelector("canvas");
+const small = $("whole").querySelector("canvas");
+const pen = canvas.getContext("2d");
+const SIZE = { metropolitan: 6.5, sub_metropolitan: 5, municipality: 3.1, rural_municipality: 2.3 };
+const squeeze = Math.cos((28.4 * Math.PI) / 180);
+const DOTS = LOCAL_LEVELS.map((l) => ({ l, x: POINTS[l.pcode][0] * squeeze, y: -POINTS[l.pcode][1], r: SIZE[l.kind] })).sort((a, b) => b.r - a.r);
+const west = Math.min(...DOTS.map((d) => d.x));
+const east = Math.max(...DOTS.map((d) => d.x));
+let view = null;
+let goal = null;
+let appear = still.matches ? 1 : 0;
+let frame = 0;
+let ink = {};
+
+const lit = () => {
+  if (state.found) { const s = new Set(state.found.map((r) => r.pcode)); return (l) => s.has(l.pcode); }
+  if (state.district) return (l) => l.districtPcode === state.district.pcode;
+  if (state.province) return (l) => l.provincePcode === state.province.pcode;
+  return () => true;
+};
+const tint = (l) => ink[`p${l.provincePcode.at(-1)}`];
+// Named while the whole country is shown, the first ones first where there is room for few.
+const KNOWN = ["काठमाडौं", "पोखरा", "विराटनगर", "धनगढी", "नेपालगञ्ज", "वीरगञ्ज", "जनकपुरधाम", "बुटवल", "वीरेन्द्रनगर"]
+  .map((name) => DOTS.find((d) => bare(d.l) === name && (d.l.kind !== "municipality" || d.l.district === "सुर्खेत")));
+function frameOn(dots) {
+  const w = box.clientWidth;
+  // Up close, the lowest strip is left to the small map in the corner.
+  const strip = dots.length === DOTS.length ? 0 : $("whole").offsetHeight * 0.8;
+  const h = box.clientHeight - strip;
+  const pad = dots.length === DOTS.length ? 14 : Math.min(w, h) * 0.18;
+  const xs = dots.map((d) => d.x), ys = dots.map((d) => d.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min((w - 2 * pad) / Math.max(x1 - x0, 0.05), (h - 2 * pad) / Math.max(y1 - y0, 0.05));
+  return { k, x: (x0 + x1) / 2, y: (y0 + y1) / 2 + strip / 2 / k };
+}
+function aim(jump) {
+  const area = state.district ?? state.province;
+  const key = state.district ? "districtPcode" : "provincePcode";
+  const near = Boolean(area) && !state.found;
+  $("whole").hidden = !near;
+  box.classList.toggle("near", near);
+  const marked = chosenNow();
+  goal = frameOn(near ? DOTS.filter((d) => d.l[key] === area.pcode || marked.includes(d.l)) : DOTS);
+  if (jump || still.matches || !view) view = { ...goal };
+  drawSmall();
+  wake();
+}
+/** The place chosen; for a former one that was divided, every local level it, or the ward asked for, went to. */
+const chosenNow = () => {
+  if (!state.place) return [];
+  if (!state.former) return [state.place];
+  const asked = answers(state.former, state.ward).map((a) => a.l);
+  return asked.length ? asked : partsOf(state.former);
+};
+const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
+const place = (d) => [(d.x - view.x) * view.k + box.clientWidth / 2, (d.y - view.y) * view.k + box.clientHeight / 2];
+
+let last = 0;
+function draw(now) {
+  frame = 0;
+  // By the clock, not by the frame: a slow computer sees the same movement in fewer steps.
+  const steps = last ? Math.min(60, (now - last) / 16.7) : 1;
+  const w = box.clientWidth, h = box.clientHeight, dpr = devicePixelRatio || 1;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  let moving = false;
+  for (const p of ["k", "x", "y"]) {
+    const gap = goal[p] - view[p];
+    if (Math.abs(gap) > Math.abs(goal[p]) * 1e-5 + 1e-6) { view[p] += gap * (1 - 0.84 ** steps); moving = true; } else view[p] = goal[p];
+  }
+  if (appear < 1) { appear = Math.min(1, appear + 0.018 * steps); moving = true; }
+  pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pen.clearRect(0, 0, w, h);
+  const whole = frameOn(DOTS).k;
+  const grow = Math.min(2.6, Math.sqrt(view.k / whole)) * Math.min(1.15, Math.max(0.56, w / 760));
+  const on = lit();
+  const quiet = [], loud = [];
+  for (const d of DOTS) (on(d.l) ? loud : quiet).push(d);
+  const dot = (d, colour, more = 1) => {
+    const [x, y] = place(d);
+    if (x < -20 || y < -20 || x > w + 20 || y > h + 20) return null;
+    const t = appear >= 1 ? 1 : Math.max(0, Math.min(1, appear * 1.6 - ((d.x - west) / (east - west)) * 0.6));
+    pen.globalAlpha = colour === ink.faint ? Math.max(0, Math.min(1, (Math.min(x, y, w - x, h - y) - 6) / 34)) : 1;
+    pen.fillStyle = colour;
+    pen.beginPath();
+    pen.arc(x, y, d.r * grow * more * t, 0, 7);
+    pen.fill();
+    pen.globalAlpha = 1;
+    return [x, y];
+  };
+  for (const d of quiet) dot(d, ink.faint);
+  for (const d of loud) dot(d, tint(d.l), state.found ? 1.7 : 1);
+
+  // Names appear once there is room for them; one that would cover another is left out.
+  pen.textAlign = "center";
+  pen.textBaseline = "top";
+  const taken = [];
+  const corner = $("whole");
+  if (!corner.hidden) taken.push([0, h - corner.offsetHeight, corner.offsetWidth, h]);
+  const spots = state.district || state.found ? loud.map((d) => { const [x, y] = place(d), q = d.r * grow; return { d, box: [x - q, y - q, x + q, y + q] }; }) : [];
+  const free = (r, d) => r[0] >= 0 && r[2] <= w && r[1] >= 0 && r[3] <= h &&
+    ![...taken, ...spots.filter((p) => p.d !== d).map((p) => p.box)].some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);
+  const word = (d, strong, known) => {
+    const [x, y] = place(d);
+    pen.font = `600 ${strong ? 17 : 14}px Mukta, sans-serif`;
+    const text = bare(d.l), half = pen.measureText(text).width / 2 + 2, high = strong ? 21 : 17;
+    const gap = d.r * grow * (strong ? 1.35 : state.found ? 1.7 : 1) + (strong ? 9 : 5);
+    const inside = Math.min(w - half, Math.max(half, x));
+    // Below the dot if there is room, then above, then to either side.
+    const ways = [[inside, y + gap], [inside, y - gap - high], [x + gap + half, y - high / 2], [x - gap - half, y - high / 2]];
+    const area = ([cx, top]) => [cx - half, top, cx + half, top + high];
+    // A known town among all the dots goes where it covers the fewest of them.
+    if (known) {
+      const under = ([l, t, r, b]) => DOTS.filter((o) => { const [ox, oy] = place(o), q = o.r * grow; return o !== d && ox + q > l && ox - q < r && oy + q > t && oy - q < b; }).length;
+      const cover = new Map(ways.map((v) => [v, under(area(v))]));
+      ways.sort((a, b) => cover.get(a) - cover.get(b));
+    }
+    const way = ways.find((v) => free(area(v), d)) ?? (strong ? ways[y + gap + high > h ? 1 : 0] : null);
+    if (!way) return;
+    const [cx, top] = way;
+    taken.push(area(way));
+    pen.lineWidth = known ? 5 : 4;
+    pen.lineJoin = "round";
+    pen.strokeStyle = ink.snow;
+    pen.strokeText(text, cx, top);
+    pen.fillStyle = strong || known ? ink.night : ink.haze;
+    pen.fillText(text, cx, top);
+  };
+  const marked = chosenNow();
+  const chosen = state.found ? [] : DOTS.filter((d) => marked.includes(d.l));
+  for (const c of chosen) {
+    const [x, y] = dot(c, ink.sindoor, 1.35) ?? [];
+    if (x !== undefined) { pen.strokeStyle = ink.sindoor; pen.lineWidth = 2; pen.beginPath(); pen.arc(x, y, c.r * grow * 1.35 + 5, 0, 7); pen.stroke(); }
+  }
+  for (const c of chosen) word(c, true);
+  const hover = state.hover && DOTS.find((d) => d.l === state.hover);
+  if (hover && !chosen.includes(hover)) { dot(hover, ink.night, 1.35); word(hover, true); }
+  if (state.district && !state.found) for (const d of loud) if (!chosen.includes(d) && d !== hover) word(d, false);
+  if (state.found && loud.length <= 10) for (const d of loud) if (d !== hover) word(d, false);
+  if (!state.district && !state.found && appear >= 1)
+    for (const d of KNOWN.slice(0, state.province || w > 560 ? undefined : 6)) if (on(d.l) && d !== hover) word(d, false, true);
+  last = moving ? now : 0;
+  if (moving) wake();
+}
+// The whole country in the corner, so that "where" is not lost up close.
+function drawSmall() {
+  const w = small.clientWidth, h = small.clientHeight, dpr = devicePixelRatio || 1;
+  if (!w) return;
+  small.width = Math.round(w * dpr);
+  small.height = Math.round(h * dpr);
+  const p = small.getContext("2d");
+  p.scale(dpr, dpr);
+  const x0 = Math.min(...DOTS.map((d) => d.x)), y0 = Math.min(...DOTS.map((d) => d.y)), y1 = Math.max(...DOTS.map((d) => d.y));
+  const k = Math.min((w - 12) / (east - x0), (h - 12) / (y1 - y0));
+  const on = lit();
+  const dot = (d, colour, r) => { p.fillStyle = colour; p.beginPath(); p.arc(6 + (d.x - x0) * k, 6 + (d.y - y0) * k, r, 0, 7); p.fill(); };
+  for (const d of DOTS) if (!on(d.l)) dot(d, ink.faint, 0.9);
+  for (const d of DOTS) if (on(d.l)) dot(d, tint(d.l), 1.2);
+  const marked = chosenNow();
+  for (const d of DOTS) if (marked.includes(d.l)) dot(d, ink.sindoor, 3.5);
+}
+function nearest(e) {
+  const b = box.getBoundingClientRect();
+  let best = null, least = e.pointerType === "touch" ? 26 : 16;
+  for (const d of DOTS) {
+    const [x, y] = place(d);
+    const gap = Math.hypot(x - (e.clientX - b.left), y - (e.clientY - b.top));
+    if (gap < least) { least = gap; best = d.l; }
+  }
+  return best;
+}
+canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
+  const l = nearest(e);
+  if (l !== state.hover) { state.hover = l; canvas.style.cursor = l ? "pointer" : ""; wake(); }
+});
+canvas.addEventListener("pointerleave", () => { state.hover = null; wake(); });
+canvas.addEventListener("click", (e) => { const l = nearest(e); if (l) choose(l); });
+const clear = () => { Object.assign(state, { province: null, district: null, place: null, former: null, ward: null, found: null, hover: null }); render(); };
+$("whole").addEventListener("click", clear);
+/** Back to the page as it opened. */
+function goHome() {
+  q.value = "";
+  closeResults();
+  clear();
+  scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
+  $("home").focus({ preventScroll: true });
+}
+$("home").addEventListener("click", goHome);
+function homeButton() {
+  const b = make("button", { type: "button", className: "start" });
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10M10 19.5v-5h4v5"/></svg>सुरुमा जानुहोस्';
+  b.addEventListener("click", goHome);
+  return b;
+}
+const colours = () => {
+  const s = getComputedStyle(document.documentElement);
+  for (const n of ["snow", "night", "haze", "faint", "sindoor", "p1", "p2", "p3", "p4", "p5", "p6", "p7"]) ink[n] = s.getPropertyValue(`--${n}`).trim();
+  drawSmall();
+  wake();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colours);
+new ResizeObserver(() => aim(true)).observe(box);
+// The hills stand behind the whole top of a wide page, and behind the map alone on a narrow one.
+const hills = document.querySelector(".hills"), narrow = matchMedia("(max-width: 62rem)");
+const seat = () => (narrow.matches ? box.prepend(hills) : document.querySelector("main").before(hills));
+narrow.addEventListener("change", seat);
+seat();
+
+/* ---------- choosing ---------- */
+// "१–५, ९" for [1, 2, 3, 4, 5, 9].
+const spans = (wards) => {
+  const out = [];
+  for (const w of wards) { const last = out.at(-1); if (last && last[1] === w - 1) last[1] = w; else out.push([w, w]); }
+  return out.map(([a, b]) => nep(a === b ? a : b === a + 1 ? `${a}, ${b}` : `${a}–${b}`)).join(", ");
+};
+const partsOf = (u) => [...new Set(u.parts.map((p) => p.pcode))].map((c) => BY_CODE.get(c));
+/** Where all of it is today. "वा" when it is in one of them and which is not known. */
+const nowIn = (u, name) => partsOf(u).map(name).join(u.parts.some((p) => p.ward === null) ? " वा " : " र ");
+/** Where one former ward is today: [{ l, ward }], ward null when not known. */
+const answers = (u, ward) => (ward ? whereIsNow(u, ward).map((a) => ({ l: BY_CODE.get(a.pcode), ward: a.ward })) : []);
+/** "रूपा वडा २"; "वा" when it is in one of them and which is not known. */
+const answerText = (found, name) =>
+  found.map((a) => name(a.l) + (a.ward ? ` वडा ${nep(a.ward)}` : "")).join(found.some((a) => !a.ward) ? " वा " : " र ");
+/** What to say when a ward was asked for and there is no answer, or null. */
+const noAnswer = (u, ward) =>
+  !ward ? null
+  : ward > u.wards ? `${u.name}मा ${nep(u.wards)} वटा मात्र वडा थिए।`
+  : answers(u, ward).length ? null
+  : `पहिलेको वडा ${nep(ward)} कहाँ गयो, राजपत्रमा लेखिएको छैन।`;
+/** What there was before one of today's wards: [{ u, oldWards }]. Every ward has some. */
+const before = (l, ward) => whatWasHere(l, ward).map((w) => ({ u: FORMER_UNITS.find((u) => u.parts === w.parts), oldWards: w.oldWards }));
+const beforeText = ({ u, oldWards }) => `${u.name} ${WAS[u.kind]} वडा ${spans(oldWards)}`;
+
+/* An address for what is shown, to send to someone: #NP0439404, #NP0439404-2 for a ward of
+   it, #old-4dt1xk-7 for a former unit and its ward. A former unit has no number of its own, so
+   its address is made from its district, name and kind; it changes only if they do. */
+const codeOf = (u) => {
+  let n = 0x811c9dc5;
+  for (const c of `${u.district}|${u.name}|${u.kind}`) n = Math.imul(n ^ c.codePointAt(0), 0x01000193);
+  return (n >>> 0).toString(36);
+};
+const OLD = new Map(FORMER_UNITS.map((u) => [codeOf(u), u]));
+const address = () => {
+  if (!state.place) return "";
+  return `#${state.former ? `old-${codeOf(state.former)}` : state.place.pcode}${state.ward ? `-${state.ward}` : ""}`;
+};
+const provinceOf = (l) => PROVINCES.find((p) => p.pcode === l.provincePcode);
+function choose(l, former = null, ward = null) {
+  const p = provinceOf(l);
+  Object.assign(state, { province: p, district: p.districts.find((d) => d.pcode === l.districtPcode), place: l, former, ward, found: null, hover: null });
+  closeResults();
+  render();
+  const asked = former ? answers(former, ward) : [];
+  const was = !former && ward ? before(l, ward) : [];
+  $("say").textContent = was.length ? `${l.name} वडा ${nep(ward)}, पहिले ${was.map(beforeText).join(" र ")}।` : asked.length ? `पहिलेको ${former.name} ${WAS[former.kind]} वडा ${nep(ward)}, अहिले ${answerText(asked, (x) => x.name)}।` : former ? `पहिलेको ${former.name} ${WAS[former.kind]}, अहिले ${nowIn(former, (x) => x.name)}।` : `${l.name}, ${l.district}। ${nep(l.wards)} वडा।`;
+}
+function column(id, items, chosen, pick, note, wait) {
+  const col = $(id), ul = col.querySelector("ul");
+  if (!items) return ul.replaceChildren(make("li", { className: "wait", textContent: wait }));
+  ul.replaceChildren(...items.map((x) => {
+    const b = make("button", { type: "button" }, ...(x.districts ? [make("i", { style: `background: var(--p${x.pcode.at(-1)})` })] : []), make("span", { textContent: x.name }), make("small", { textContent: note(x) }));
+    b.setAttribute("aria-pressed", String(chosen?.pcode === x.pcode));
+    b.addEventListener("click", () => {
+      pick(x);
+      // On a phone one list is open at a time: go on to the next, and up to the answer at the end.
+      const next = ul.querySelector('[aria-pressed="true"]');
+      const seen = next?.offsetParent ? next : document.querySelector(".column.open li button");
+      seen?.focus({ preventScroll: true });
+      if (state.place && $("place").getBoundingClientRect().bottom < 40) $("place").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+    });
+    return make("li", {}, b);
+  }));
+  const at = ul.querySelector('[aria-pressed="true"]');
+  if (at) ul.scrollTop = at.offsetTop - ul.offsetTop - ul.clientHeight / 2 + 20;
+}
+function render() {
+  const { province, district, place: l } = state;
+  const tops = ["col-p", "col-d", "col-l"].map((id) => $(id).querySelector("ul").scrollTop);
+  column("col-p", PROVINCES, province, (p) => { Object.assign(state, { province: p, district: null, place: null, found: null }); render(); }, (p) => `${nep(p.districts.length)} जिल्ला`);
+  column("col-d", province?.districts, district, (d) => { Object.assign(state, { district: d, place: null, found: null }); render(); }, (d) => `${nep(d.localLevels.length)} पालिका`, "पहिले प्रदेश छान्नुहोस्");
+  column("col-l", district?.localLevels, l, (x) => choose(BY_CODE.get(x.pcode)), (x) => `${nep(x.wards)} वडा`, "जिल्ला छानेपछि यहाँ आउँछ");
+  if (!l) $("col-l").querySelector("ul").scrollTop = 0;
+  if (!district) $("col-d").querySelector("ul").scrollTop = 0; else if (!l) $("col-d").querySelector("ul").scrollTop = tops[1];
+  const open = district ? "col-l" : province ? "col-d" : "col-p";
+  for (const id of ["col-p", "col-d", "col-l"]) $(id).classList.toggle("open", id === open);
+  details();
+  const hash = address();
+  if (hash !== location.hash)
+    try { history.replaceState(null, "", hash || location.pathname + location.search); } catch { /* a browser may refuse it for a file opened from the disk */ }
+  aim();
+}
+const [backP, backD] = document.querySelectorAll(".back");
+backP.addEventListener("click", () => { Object.assign(state, { province: null, district: null, place: null }); render(); });
+backD.addEventListener("click", () => { Object.assign(state, { district: null, place: null }); render(); });
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* not allowed for a file opened from the disk: the older way */ }
+  const area = make("textarea", { value: text, className: "quiet" });
+  document.body.append(area);
+  area.select();
+  const done = document.execCommand("copy");
+  area.remove();
+  return done;
+}
+function copyButton(className, label, done, text) {
+  const copy = make("button", { type: "button", className, textContent: label });
+  copy.addEventListener("click", async () => {
+    copy.textContent = (await copyText(text())) ? done : "कपी भएन";
+    $("say").textContent = copy.textContent;
+    setTimeout(() => { copy.textContent = label; }, 2200);
+  });
+  return copy;
+}
+/** Copy the address, when there is one; and the link, which is of use only from a web site. */
+function copies(place) {
+  const buttons = place ? [copyButton("copy", "ठेगाना कपी गर्नुहोस्", "ठेगाना कपी भयो", () => place)] : [];
+  if (location.protocol.startsWith("http")) buttons.push(copyButton("link", "Link कपी गर्नुहोस्", "Link कपी भयो", () => location.href));
+  return buttons.length ? [make("div", { className: "copies" }, ...buttons)] : [];
+}
+/** The answer first, for someone who asked about one ward. */
+function wardAnswer(u, ward) {
+  if (!ward) return [];
+  const none = noAnswer(u, ward), found = answers(u, ward);
+  if (none) return [make("div", { className: "answer" }, make("p", { textContent: none }))];
+  const known = found.every((a) => a.ward);
+  const lines = found.flatMap((a, i) => [...(i ? [make("p", { textContent: known ? "र" : "वा" })] : []), make("strong", { textContent: answerText([a], (l) => l.name) })]);
+  const more = !known ? "त्यहाँको कुन वडा हो, राजपत्रमा लेखिएको छैन।" : found.length > 1 ? "त्यो वडा पछि टुक्रियो, त्यसैले दुई ठाउँ छन्।" : "";
+  const [{ l, ward: now }] = found;
+  return [make("div", { className: "answer" }, make("p", { textContent: `पहिलेको वडा ${nep(ward)} अहिले` }), ...lines,
+    ...(more ? [make("p", { textContent: more })] : []),
+    ...copies(known && found.length === 1 ? `${l.name} वडा ${nep(now)}, ${l.district}, ${l.province}` : null))];
+}
+/** The other way: what a ward of today was before. */
+function wasAnswer(l, ward) {
+  if (!ward) return [];
+  const was = before(l, ward);
+  if (!was.length) return [make("div", { className: "answer" }, make("p", { textContent: `${l.name}मा ${nep(l.wards)} वटा मात्र वडा छन्।` }))];
+  return [make("div", { className: "answer" }, make("p", { textContent: `अहिलेको वडा ${nep(ward)} पहिले` }), ...was.map((w) => make("strong", { textContent: beforeText(w) })),
+    ...copies(`${l.name} वडा ${nep(ward)}, ${l.district}, ${l.province}`))];
+}
+/** Every ward of today, and what it was before. A long table is closed at first. */
+function wasTable(l, asked) {
+  const rows = Array.from({ length: l.wards }, (_, i) => i + 1).map((ward) =>
+    make("tr", { className: ward === asked ? "asked" : "" }, make("td", { textContent: nep(ward) }),
+      make("td", {}, ...before(l, ward).map(({ u, oldWards }) => make("div", {}, toFormer(u, l), ` वडा ${spans(oldWards)}`)))));
+  return make("details", { className: "wards", open: l.wards <= 14 }, make("summary", { textContent: "कुन वडा पहिले कहाँ थियो" }),
+    make("table", {}, make("thead", {}, make("tr", {}, make("th", { scope: "col", textContent: "अहिलेको वडा" }), make("th", { scope: "col", textContent: "पहिले" }))), make("tbody", {}, ...rows)));
+}
+
+function details() {
+  // On a phone the map comes between the two: first the answer, then where it is, then the rest.
+  const l = state.place, host = $("place"), rest = $("more");
+  rest.replaceChildren();
+  if (!l) {
+    const tries = ["pokhra", "काठमान्डु", "थुम्की ७", "भैरहवा"].map((t) => {
+      const b = make("button", { type: "button", className: "plain", textContent: t });
+      b.addEventListener("click", () => { q.value = t; q.focus(); look(); });
+      return make("li", {}, b);
+    });
+    return host.replaceChildren(...(state.province ? [homeButton()] : []), make("p", { style: "margin:0", textContent: "यस्तो लेखे पनि भेटिन्छ:" }), make("ul", { className: "try" }, ...tries));
+  }
+  if (state.former) {
+    const { head, tables } = formerDetails(state.former, state.ward);
+    // With no ward asked for, a village's short table is the answer itself.
+    const first = state.former.kind === "village" && !state.ward;
+    host.replaceChildren(homeButton(), ...head, ...(first ? tables : []));
+    return rest.replaceChildren(...(first ? [] : tables));
+  }
+  const rows = [["जिल्ला", l.district], ["प्रदेश", l.province], ["प्रकार", KIND[l.kind]], ["वडा", `${nep(l.wards)} (१ देखि ${nep(l.wards)})`]];
+  if (l.oldNames) rows.push(["पहिलेको नाम", l.oldNames.map((o) => o.name).join(", ")]);
+  rows.push(["नागरिकतामा जिल्ला नम्बर", nep(l.districtCitizenshipCode)], ["नक्साको code", l.pcode]);
+  host.replaceChildren(homeButton(), make("h2", { textContent: l.name }), make("p", { className: "en", lang: "en", textContent: l.nameEn }), ...wasAnswer(l, state.ward),
+    ...(state.ward ? [] : copies(`${l.name}, ${l.district}, ${l.province}`)));
+  rest.replaceChildren(
+    make("dl", {}, ...rows.flatMap(([a, b]) => [make("dt", { textContent: a }), make("dd", { textContent: b })])),
+    wasTable(l, state.ward));
+}
+/** A button that opens a former unit, with the local level `l` on the map. */
+function toFormer(u, l) {
+  const b = make("button", { type: "button", textContent: `${u.name} ${WAS[u.kind]}` });
+  b.addEventListener("click", () => { choose(l, u); $("place").querySelector("h2").focus({ preventScroll: true }); });
+  return b;
+}
+/** A former village committee or municipality: which ward of it is where today. */
+function formerDetails(u, asked) {
+  const title = make("h2", { textContent: `${u.name} ${WAS[u.kind]}`, tabIndex: -1 });
+  const link = (l) => {
+    const open = make("button", { type: "button", textContent: l.name });
+    open.addEventListener("click", () => choose(l));
+    return open;
+  };
+  const tables = partsOf(u).flatMap((l) => {
+    const rows = u.parts.filter((p) => p.pcode === l.pcode && p.ward !== null).sort((a, b) => a.oldWards[0] - b.oldWards[0]);
+    if (!rows.length) return [];
+    return make("table", {}, make("caption", {}, "अहिले ", link(l), l.district === u.district ? "" : `, ${l.district}`),
+      make("thead", {}, make("tr", {}, make("th", { scope: "col", textContent: "पहिलेको वडा" }), make("th", { scope: "col", textContent: "अहिलेको वडा" }))),
+      make("tbody", {}, ...rows.map((p) => make("tr", { className: p.oldWards.includes(asked) ? "asked" : "" }, make("td", { textContent: spans(p.oldWards) }), make("td", { textContent: nep(p.ward) })))));
+  });
+  const more = [];
+  const unsure = u.parts.filter((p) => p.ward === null);
+  if (unsure.length) {
+    const { oldWards } = unsure[0];
+    const places = unsure.flatMap((p, i) => [i ? " वा " : "", link(BY_CODE.get(p.pcode))]);
+    more.push(make("p", { className: "within" }, oldWards.length === u.wards ? "अहिले " : `पहिलेको वडा ${spans(oldWards)} अहिले `, ...places, "मा पर्छ।"),
+      make("p", { textContent: `${unsure.length > 1 ? "कुन पालिकाको कुन वडा" : "त्यहाँको कुन वडा"} हो, राजपत्रमा लेखिएको छैन।` }));
+  }
+  const times = (w) => u.parts.filter((p) => p.ward !== null && p.oldWards.includes(w)).length;
+  const wards = Array.from({ length: u.wards }, (_, i) => i + 1);
+  const lost = wards.filter((w) => !u.parts.some((p) => p.oldWards.includes(w))), split = wards.filter((w) => times(w) > 1);
+  if (lost.length) more.push(make("p", { textContent: `पहिलेको वडा ${spans(lost)} कहाँ गयो, राजपत्रमा लेखिएको छैन।` }));
+  if (split.length) more.push(make("p", { textContent: `पहिलेको वडा ${spans(split)} दुई ठाउँमा देखिन्छ, किनकि त्यो वडा पछि टुक्रियो।` }));
+  const joined = u.kind === "municipality" ? FORMER_UNITS.filter((v) => v.joined === u.name && v.district === u.district) : [];
+  if (joined.length) more.push(make("div", { className: "joined" }, make("h3", { textContent: "२०७१ र २०७२ मा यसमा मिसिएका गा.वि.स." }),
+    make("ul", {}, ...joined.map((v) => make("li", {}, toFormer(v, partsOf(v)[0]))))));
+  const when = u.joined ? `${u.joined} नगरपालिकामा मिसिएको` : "२०७३ फागुन २६ सम्म";
+  return { head: [title, make("p", { className: "en", textContent: `${u.district} जिल्ला, ${when}` }), ...(asked ? wardAnswer(u, asked) : copies(null))], tables: [...tables, ...more] };
+}
+
+/* ---------- searching ---------- */
+const q = $("q"), list = $("results"), none = $("none");
+let at = 0;
+function closeResults() { list.hidden = true; none.hidden = true; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); }
+function mark(i) {
+  at = i;
+  [...list.children].forEach((li, n) => li.setAttribute("aria-selected", String(n === i)));
+  const li = list.children[i];
+  if (li) { q.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); }
+}
+function look() {
+  const text = q.value.trim();
+  state.hover = null;
+  if (!text) { state.found = null; closeResults(); return aim(); }
+  // A district's name lists its local levels, not its former villages too.
+  const found = searchAll(text, { limit: Infinity }).filter((r) => !r.parts || r.matched !== "district").slice(0, 25);
+  const dots = new Set(found.flatMap((r) => (r.parts ? r.parts.map((p) => p.pcode) : [r.pcode])));
+  state.found = found.length ? [...dots].map((pcode) => ({ pcode })) : null;
+  none.hidden = found.length > 0 || text.length < 2;
+  none.textContent = `“${text}” सँग मिल्ने पालिका वा गा.वि.स. भेटिएन। जिल्लाको नाम लेखेर हेर्नुहोस्, वा तलबाट छान्नुहोस्।`;
+  list.replaceChildren(...found.map((r, i) => {
+    const ward = wardIn(text, r.name), to = r.parts ? answers(r, ward) : [], was = !r.parts && ward ? before(r, ward) : [];
+    const note = was.length ? `${r.district}, वडा ${nep(ward)} पहिले ${was.map((w) => `${w.u.name} ${spans(w.oldWards)}`).join(" र ")}` : to.length ? `${r.district}, वडा ${nep(ward)} अहिले ${answerText(to, bare)}` : r.parts ? `${r.district}, अहिले ${nowIn(r, bare)}` : r.matchedOldName ? `${r.district}, पहिलेको नाम ${r.matchedOldName}` : r.district;
+    const li = make("li", { id: `r${i}` }, make("b", { textContent: r.parts ? `${r.name} ${WAS[r.kind]} (पहिले)` : r.name }), make("span", { textContent: note }));
+    li.setAttribute("role", "option");
+    li.addEventListener("pointerdown", (e) => e.preventDefault());
+    li.addEventListener("click", () => take(r));
+    li.addEventListener("pointerenter", () => { state.hover = r.parts ? (to[0]?.l ?? partsOf(r)[0]) : BY_CODE.get(r.pcode); wake(); });
+    li.addEventListener("pointerleave", () => { state.hover = null; wake(); });
+    return li;
+  }));
+  list.hidden = !found.length;
+  q.setAttribute("aria-expanded", String(found.length > 0));
+  if (found.length) { list.scrollTop = 0; mark(0); }
+  $("say").textContent = found.length ? `${nep(found.length)} ठाउँ भेटियो` : "";
+  aim();
+}
+function take(r) {
+  const ward = wardIn(q.value, r.name);
+  q.value = "";
+  if (r.parts) choose(answers(r, ward)[0]?.l ?? partsOf(r)[0], r, ward); else choose(BY_CODE.get(r.pcode), null, ward);
+}
+q.addEventListener("input", look);
+q.addEventListener("focus", () => { if (q.value.trim() && list.hidden) look(); });
+q.addEventListener("blur", () => { list.hidden = true; q.setAttribute("aria-expanded", "false"); if (state.found) { state.found = null; aim(); } });
+q.addEventListener("keydown", (e) => {
+  const n = list.hidden ? 0 : list.children.length;
+  if (e.key === "ArrowDown" && n) { e.preventDefault(); mark((at + 1) % n); }
+  else if (e.key === "ArrowUp" && n) { e.preventDefault(); mark((at + n - 1) % n); }
+  else if (e.key === "Enter" && n && !e.isComposing) { e.preventDefault(); list.children[at].click(); }
+  else if (e.key === "Escape") { q.value = ""; look(); }
+});
+
+function fromHash() {
+  const [, code, old, ward] = location.hash.match(/^#(?:(NP\d+)|old-([0-9a-z]+))(?:-([1-9]\d?))?$/) ?? [];
+  const u = OLD.get(old), n = ward ? Number(ward) : null, l = u ? answers(u, n)[0]?.l ?? partsOf(u)[0] : BY_CODE.get(code);
+  if (l && location.hash !== address()) choose(l, u ?? null, n);
+  return Boolean(l);
+}
+addEventListener("hashchange", fromHash);
+colours();
+if (!fromHash()) render();
+document.fonts?.load("600 14px Mukta", "पो").then(wake);
+</script>
+</body>
+</html>
