@@ -16,11 +16,12 @@
 
 ## Code नलेखी हेर्न
 
-`site/index.html` मा double click गर्नुहोस्। नाम लेख्नुहोस्, वा प्रदेश, जिल्ला र पालिका छान्नुहोस्।
-Internet नभए पनि चल्छ।
+**[पाना खोल्नुहोस्](https://pabit06.github.io/nepal-local-levels/)**। नाम लेख्नुहोस्, वा प्रदेश, जिल्ला र पालिका छान्नुहोस्।
+Internet बिना चलाउन download गरेर double click गर्नुहोस्।
 
 दुवैतिरबाट खोज्न मिल्छ: `थुम्की ७` लेख्दा त्यो वडा अहिले कहाँ पर्छ, र `रूपा २` लेख्दा त्यहाँ पहिले
-कुन गाउँका कुन वडा थिए। पाना web site मा राखेपछि हरेक उत्तरको छुट्टै link हुन्छ, अरूलाई पठाउन।
+कुन गाउँका कुन वडा थिए। हरेक उत्तरको छुट्टै link हुन्छ, अरूलाई पठाउन, जस्तै
+[यो](https://pabit06.github.io/nepal-local-levels/#old-ogp7l6-7)।
 
 पाना र Excel फाइल [पछिल्लो release](https://github.com/pabit06/nepal-local-levels/releases/latest) बाट download गर्न मिल्छ।
 

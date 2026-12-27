@@ -17,12 +17,12 @@ and apps. It can also tell you where an old village (गा.वि.स.) is toda
 
 ## Try it without writing code
 
-Open `site/index.html` with a double click. Type a name, or choose a province, a district and
-a local level. It works without the internet.
+**[Open the page](https://pabit06.github.io/nepal-local-levels/)**. Type a name, or choose a province, a district and a local level.
+To have it without the internet, download it and open it with a double click.
 
 It answers both ways: `थुम्की ७` shows that ward 7 of the former Thumki is now ward 2 of Rupa,
-and `रूपा २` shows what ward 2 of Rupa was before. Once the page is on a web site, each answer has
-a link of its own to send to someone.
+and `रूपा २` shows what ward 2 of Rupa was before. Each answer has a link of its own to send
+to someone, like [this one](https://pabit06.github.io/nepal-local-levels/#old-ogp7l6-7).
 
 The page and the Excel files can be downloaded from [the latest release](https://github.com/pabit06/nepal-local-levels/releases/latest).
 

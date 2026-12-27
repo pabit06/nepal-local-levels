@@ -6,6 +6,7 @@
   "keywords": ["nepal", "palika", "municipality", "rural municipality", "district", "province", "vdc", "local levels", "address", "nepali"],
   "author": "Prem Bhandari (https://prembhandari.com)",
   "license": "MIT",
+  "homepage": "https://pabit06.github.io/nepal-local-levels/",
   "repository": { "type": "git", "url": "git+https://github.com/pabit06/nepal-local-levels.git" },
   "bugs": "https://github.com/pabit06/nepal-local-levels/issues",
   "type": "module",
